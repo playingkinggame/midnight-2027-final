@@ -666,6 +666,7 @@ function applyCardSurface(cardEl, els, greeting) {
   }
 }
 
+let currentShareUrl = '';
 let cachedCardKey = '';
 let cachedCardBlob = null;
 let cachedThumbUrl = '';
@@ -755,9 +756,7 @@ function updateGreetingOutput() {
   const hash = encodeGreetingHash(state.greeting);
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
   const shareUrl = `${baseUrl}${hash}`;
-
-  const linkOut = $('shareLinkOutput');
-  if (linkOut) linkOut.value = shareUrl;
+  currentShareUrl = shareUrl;
 
   const waFallbackLink = $('openWhatsAppLink');
   if (waFallbackLink) waFallbackLink.href = buildWhatsAppUrl(shareUrl, state.greeting);
@@ -894,7 +893,7 @@ function setupGreetingMaker() {
 
   if (waBtn) {
     waBtn.addEventListener('click', async () => {
-      const shareUrl = $('shareLinkOutput')?.value || window.location.href;
+      const shareUrl = currentShareUrl || window.location.href;
       const caption = buildWhatsAppCaption(shareUrl, state.greeting);
 
       // Desktop/laptop: open the WhatsApp desktop app directly with text + link only.
@@ -994,18 +993,24 @@ function setupGreetingMaker() {
 
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      const linkOut = $('shareLinkOutput');
-      const url = linkOut ? linkOut.value : '';
+      const url = currentShareUrl || window.location.href;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(url);
-        } else if (linkOut) {
-          linkOut.select();
+        } else {
+          const area = document.createElement('textarea');
+          area.value = url;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
           document.execCommand('copy');
+          area.remove();
         }
         if (feedback) feedback.textContent = 'Link copied. Paste it anywhere to share.';
       } catch {
-        if (feedback) feedback.textContent = 'Select the link box below to copy manually.';
+        if (feedback) feedback.textContent = 'Your browser blocked copy. Try again, or share on WhatsApp.';
       }
     });
   }
