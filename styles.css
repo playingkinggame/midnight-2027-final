@@ -2007,6 +2007,88 @@ body.fg-anim .is-revealed {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.footer-credit {
+  margin-top: 14px;
+  padding: 18px 0 72px;
+  border-top: 1px solid rgba(20, 24, 42, 0.14);
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.footer-credit-heading {
+  font-family: var(--font-nav);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.footer-credit-sub {
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: rgba(20, 24, 42, 0.7);
+}
+.footer-social {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.footer-social li {
+  display: flex;
+  justify-content: center;
+}
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: var(--font-nav);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.footer-social-link:hover {
+  background: rgba(20, 24, 42, 0.08);
+  transform: translateY(-1px);
+}
+.footer-social-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  background: rgba(20, 24, 42, 0.08);
+}
+.footer-social-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: block;
+}
+@media (min-width: 720px) {
+  .footer-social {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-social-link {
+    transition: none;
+  }
+  .footer-social-link:hover {
+    transform: none;
+  }
+}
 
 /* ---------- Greeting-Link Arrival Overlay ---------- */
 .arrival-overlay {
