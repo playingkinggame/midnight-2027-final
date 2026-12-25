@@ -1,68 +1,32 @@
-# midnight-2027-final
+# MIDNIGHT 2027
 
-A Vite‑powered web application built with JavaScript, TypeScript, HTML, and CSS.
+A cinematic New Year 2027 greeting experience. It has a scroll-driven journey, a live countdown, a worry-release canvas, a world midnight timeline, shareable multilingual greeting cards, and a fireworks finale. It is a static Vite site built from `index.html` and plain ES modules in `js/`.
 
-## Description
-`midnight-2027-final` is a frontend project that uses Vite as its bundler and development server. The codebase mixes plain JavaScript with a small amount of TypeScript, and styles are written in CSS. The application entry point is `js/main.js`, and the project is organized into typical Vite folders (`src`, `public`, etc.).
+## Install
 
-## Features & Tech Stack
-- **Vite** – fast development server and bundler  
-- **JavaScript** (primary language) with **TypeScript** support  
-- **HTML** and **CSS** for markup and styling  
-- Project scaffolding includes `src`, `public`, and `tests` directories  
-
-## Getting Started
-
-### Prerequisites
-- Node.js (compatible with the version specified in `package.json`)  
-- npm (or a compatible package manager)
-
-### Installation
-```bash
-npm install
+```
+bun install
 ```
 
-### Development
-```bash
-npm run dev
-```
-Starts the Vite development server with hot‑module reloading.
+## Dev
 
-### Build
-```bash
-npm run build
 ```
-Creates a production‑ready bundle in the `dist` folder.
-
-## Configuration
-Configuration is handled by Vite through `vite.config.ts`. Adjust the file to modify build options, alias paths, or plugin usage as needed.
-
-## Project Structure
-```
-midnight-2027-final/
-├─ .gitignore
-├─ README.md
-├─ bun.lock
-├─ index.html
-├─ js/
-│  └─ main.js          # application entry point
-├─ package.json
-├─ public/             # static assets
-├─ src/                # source files (components, utilities, etc.)
-├─ styles.css
-├─ tests/              # test suite (1 test file)
-├─ tsconfig.json
-└─ vite.config.ts
+bun run dev
 ```
 
-## Testing
-The repository includes a test suite located in the `tests` directory. Tests can be executed with:
+The dev server runs on `http://localhost:3000`.
 
-```bash
-npm test
+## Build
+
+```
+bun run build
 ```
 
-*(The configured test command runs `pytest`, indicating the tests may be written in Python or use a compatible runner.)*
+The production site is written to `dist/`. Preview it with `bun run preview`.
 
-## License
-This project is licensed under the **MIT License**.
+## Checks
+
+```
+bun run lint
+npx tsx --test tests/core.test.ts
+```

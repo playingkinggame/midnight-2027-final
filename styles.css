@@ -1779,6 +1779,19 @@ body.fg-anim .is-revealed {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.wa-web-fallback {
+  align-self: center;
+  font-size: 12px;
+  color: rgba(237, 227, 218, 0.68);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wa-web-fallback:hover {
+  color: var(--gold);
+}
+.wa-web-fallback[hidden] {
+  display: none;
+}
 .share-link-box input {
   width: 100%;
   padding: 11px 12px;

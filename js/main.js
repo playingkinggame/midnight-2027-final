@@ -716,6 +716,22 @@ async function copyCardImageToClipboard(blob) {
   }
 }
 
+function isMobileOrTablet() {
+  const ua = navigator.userAgent || '';
+  const isAppleTablet = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+  return isAppleTablet || /Android|iPad|iPhone|iPod|Mobile|Tablet|Silk|Kindle|webOS|BlackBerry/i.test(ua);
+}
+
+const IS_MOBILE_OR_TABLET = isMobileOrTablet();
+
+function buildWhatsAppDesktopUrl(caption) {
+  return `whatsapp://send?text=${encodeURIComponent(caption)}`;
+}
+
+function buildWhatsAppWebUrl(caption) {
+  return `https://web.whatsapp.com/send?text=${encodeURIComponent(caption)}`;
+}
+
 function getPasteShortcutHint() {
   const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
   return isApple ? 'Cmd+V' : 'Ctrl+V';
@@ -745,6 +761,12 @@ function updateGreetingOutput() {
 
   const waFallbackLink = $('openWhatsAppLink');
   if (waFallbackLink) waFallbackLink.href = buildWhatsAppUrl(shareUrl, state.greeting);
+
+  const waWebFallback = $('whatsAppWebFallback');
+  if (waWebFallback) {
+    waWebFallback.href = buildWhatsAppWebUrl(buildWhatsAppCaption(shareUrl, state.greeting));
+    waWebFallback.hidden = IS_MOBILE_OR_TABLET;
+  }
 
   scheduleCardPreRender();
 }
@@ -872,13 +894,25 @@ function setupGreetingMaker() {
 
   if (waBtn) {
     waBtn.addEventListener('click', async () => {
+      const shareUrl = $('shareLinkOutput')?.value || window.location.href;
+      const caption = buildWhatsAppCaption(shareUrl, state.greeting);
+
+      // Desktop/laptop: open the WhatsApp desktop app directly with text + link only.
+      // Must stay synchronous so the custom protocol launch keeps the user gesture.
+      if (!IS_MOBILE_OR_TABLET) {
+        const waWebFallback = $('whatsAppWebFallback');
+        if (waWebFallback) {
+          waWebFallback.href = buildWhatsAppWebUrl(caption);
+          waWebFallback.hidden = false;
+        }
+        window.location.href = buildWhatsAppDesktopUrl(caption);
+        return;
+      }
+
       waBtn.disabled = true;
       const originalLabel = waBtn.textContent;
       waBtn.textContent = 'Preparing card image...';
       if (feedback) feedback.textContent = '';
-
-      const shareUrl = $('shareLinkOutput')?.value || window.location.href;
-      const caption = buildWhatsAppCaption(shareUrl, state.greeting);
 
       // Prefer pre-rendered card blob so mobile native share keeps user activation
       const key = getGreetingCacheKey(state.greeting);
