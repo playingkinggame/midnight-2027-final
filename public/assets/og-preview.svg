@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E1024"/>
+      <stop offset="56%" stop-color="#1E1D38"/>
+      <stop offset="82%" stop-color="#5B362C"/>
+      <stop offset="100%" stop-color="#121110"/>
+    </linearGradient>
+    <radialGradient id="burstGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F2C879" stop-opacity="0.95"/>
+      <stop offset="30%" stop-color="#C5794B" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0E1024" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="waterGlow" cx="50%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#F2C879" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0E1024" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#221D2D"/>
+      <stop offset="100%" stop-color="#0A0C18"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#sky)"/>
+  <!-- Firework bursts -->
+  <circle cx="230" cy="145" r="145" fill="url(#burstGold)"/>
+  <circle cx="970" cy="165" r="165" fill="url(#burstGold)"/>
+  <circle cx="610" cy="95" r="95" fill="url(#burstGold)" opacity="0.55"/>
+  <!-- Stars -->
+  <g fill="#EDE3DA" opacity="0.65">
+    <circle cx="110" cy="70" r="1.5"/><circle cx="390" cy="52" r="1.2"/><circle cx="510" cy="130" r="1.5"/>
+    <circle cx="760" cy="60" r="1.8"/><circle cx="840" cy="120" r="1.1"/><circle cx="1090" cy="84" r="1.6"/>
+    <circle cx="140" cy="240" r="1.2"/><circle cx="1040" cy="255" r="1.4"/><circle cx="430" cy="210" r="1.1"/>
+  </g>
+  <!-- Horizon skyline silhouette -->
+  <path d="M0 420 L70 420 L70 390 L125 390 L125 415 L170 415 L170 375 L235 375 L235 410 L310 410 L310 430 L890 430 L890 408 L955 408 L955 378 L1020 378 L1020 404 L1085 404 L1085 385 L1145 385 L1145 418 L1200 418 L1200 445 L0 445 Z" fill="#121110"/>
+  <!-- Lantern river -->
+  <rect x="0" y="440" width="1200" height="190" fill="url(#river)"/>
+  <rect x="0" y="440" width="1200" height="190" fill="url(#waterGlow)"/>
+  <!-- Floating lanterns -->
+  <g fill="#F2C879">
+    <rect x="190" y="485" width="16" height="11" rx="2" opacity="0.85"/>
+    <rect x="295" y="518" width="20" height="13" rx="2" opacity="0.9"/>
+    <rect x="440" y="492" width="14" height="10" rx="2" opacity="0.72"/>
+    <rect x="592" y="534" width="22" height="14" rx="2" opacity="0.95"/>
+    <rect x="745" y="496" width="16" height="11" rx="2" opacity="0.8"/>
+    <rect x="860" y="524" width="18" height="12" rx="2" opacity="0.88"/>
+    <rect x="985" y="488" width="15" height="10" rx="2" opacity="0.76"/>
+  </g>
+  <g fill="#C5794B" opacity="0.4">
+    <ellipse cx="198" cy="508" rx="18" ry="3"/>
+    <ellipse cx="305" cy="544" rx="24" ry="4"/>
+    <ellipse cx="603" cy="562" rx="28" ry="4.5"/>
+    <ellipse cx="869" cy="548" rx="22" ry="3.5"/>
+  </g>
+  <!-- Center empty typography frame -->
+  <text x="600" y="218" text-anchor="middle" fill="#F2C879" font-family="sans-serif" font-size="22" letter-spacing="10">MIDNIGHT</text>
+  <text x="600" y="346" text-anchor="middle" fill="#EDE3DA" font-family="sans-serif" font-size="148" font-weight="700" letter-spacing="-4">2027</text>
+  <text x="600" y="394" text-anchor="middle" fill="#EDE3DA" opacity="0.84" font-family="sans-serif" font-size="26">A new sky is about to open.</text>
+</svg>
