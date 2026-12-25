@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>MIDNIGHT 2027</title>
+  <meta name="description" content="A cinematic New Year 2027 greeting experience with a scroll-driven journey, live countdown, worry release, world midnight timeline, and shareable multilingual greeting cards." />
+  <meta name="theme-color" content="#0E1024" />
+
+  <!-- Open Graph / WhatsApp / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MIDNIGHT 2027 — A new sky is about to open" />
+  <meta property="og:description" content="Say goodbye to 2026. Carry the good parts with you. Create and share a personal New Year 2027 greeting card." />
+  <meta property="og:image" content="/assets/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MIDNIGHT 2027 — Happy New Year greeting card preview" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MIDNIGHT 2027 — A new sky is about to open" />
+  <meta name="twitter:description" content="Say goodbye to 2026. Carry the good parts with you. Send a personal 2027 wish." />
+  <meta name="twitter:image" content="/assets/og-preview.jpg" />
+
+  <!-- Google Fonts: Archivo (wide variable), Playfair Display, Onest, Jost, Noto scripts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Jost:wght@400;500&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+SC:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Onest:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="pre" data-state="countdown">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Scroll-driven ambient night-to-dawn sky backdrop (opacity-only compositor transition) -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-backdrop-night"></div>
+    <div class="sky-backdrop-ember" id="skyEmber"></div>
+    <div class="sky-backdrop-dawn" id="skyDawn"></div>
+  </div>
+
+  <!-- Global interactive fireworks canvas (paused when hidden or reduced motion) -->
+  <canvas id="fireworksCanvas" class="fireworks-canvas" data-testid="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- Greeting-link arrival overlay (shown when URL contains #g=...) -->
+  <div id="arrivalOverlay" class="arrival-overlay" role="dialog" aria-modal="true" aria-labelledby="arrivalHeading" hidden>
+    <div class="arrival-inner">
+      <p class="arrival-kicker">MIDNIGHT 2027</p>
+      <h1 id="arrivalHeading" class="arrival-heading"></h1>
+      <p class="arrival-sub">Tap the envelope to open your New Year wish.</p>
+
+      <button type="button" id="openEnvelopeBtn" class="envelope-btn" aria-label="Open greeting envelope">
+        <span class="envelope-visual" aria-hidden="true">
+          <span class="envelope-back"></span>
+          <span class="envelope-letter">
+            <span class="envelope-letter-line"></span>
+            <span class="envelope-letter-line short"></span>
+            <span class="envelope-letter-year">2027</span>
+          </span>
+          <span class="envelope-front"></span>
+          <span class="envelope-flap"></span>
+          <span class="envelope-seal">27</span>
+        </span>
+        <span class="envelope-cta">Open your wish</span>
+      </button>
+
+      <div id="arrivalCardWrap" class="arrival-card-wrap" hidden>
+        <article id="arrivalCard" class="greeting-card-surface" aria-live="polite">
+          <p class="gc-year">2027</p>
+          <p class="gc-salutation" id="arrivalCardSalutation"></p>
+          <p class="gc-to" id="arrivalCardTo"></p>
+          <p class="gc-message" id="arrivalCardMessage"></p>
+          <p class="gc-from" id="arrivalCardFrom"></p>
+        </article>
+        <div class="arrival-actions">
+          <button type="button" id="sendOneBackBtn" class="btn btn-primary">Send one back</button>
+          <button type="button" id="exploreJourneyBtn" class="btn btn-ghost">Explore the journey</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation (strict 3-zone contract) -->
+  <header class="site-header" id="siteHeader">
+    <a href="#gate" class="brand-wordmark">
+      <svg class="brand-logo" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="28" cy="28" r="25" />
+        <circle cx="28" cy="28" r="19.5" stroke-width="0.9" stroke-dasharray="1.6 3.2" />
+        <path d="M28 11 L30.8 22.8 L42 26 L30.8 29.2 L28 41 L25.2 29.2 L14 26 L25.2 22.8 Z" fill="currentColor" stroke="none" />
+        <circle cx="28" cy="26" r="2.2" fill="#0E1024" stroke="none" />
+        <path d="M18 44.5h20" stroke-linecap="round" opacity="0.72" />
+      </svg>
+      <span>MIDNIGHT 2027</span>
+    </a>
+    <nav class="site-nav" aria-label="Chapters">
+      <ul class="site-nav-list">
+        <li class="nav-li"><a href="#dive">Journey</a></li>
+        <li class="nav-li"><a href="#timeline">Timeline</a></li>
+        <li class="nav-li"><a href="#greeting">Greeting</a></li>
+        <li class="nav-li"><a href="#promises">Promises</a></li>
+      </ul>
+    </nav>
+    <a href="#greeting" class="btn-nav-primary" id="navCta">Send a wish</a>
+  </header>
+
+  <main id="main-content">
+    <!-- CHAPTER 1: THE GATE (Hero — Reference A visual grammar, scroll-driven exit) -->
+    <section class="chapter-gate" id="gate" aria-label="The Gate">
+      <div class="gate-sticky" id="gateSticky">
+        <!-- Layer: Sky gradient -->
+        <div class="gate-sky" id="gateSky" data-art-slot="sky" aria-hidden="true">
+          <div class="stars-layer"></div>
+          <div class="sky-glow sky-glow-gold"></div>
+          <div class="sky-glow sky-glow-ember"></div>
+        </div>
+
+        <div class="gate-shade" aria-hidden="true"></div>
+
+        <!-- Giant "2027" tucked behind split silhouetted skyline -->
+        <div class="gate-fg" id="gateFg" aria-hidden="true">
+          <div class="gate-word" id="gateWord">
+            <span><i>2</i><i>0</i><i>2</i><i>7</i></span>
+          </div>
+          <!-- Split skyline silhouettes slide in horizontally on entrance and part on scroll -->
+          <div class="skyline-half skyline-left" id="skylineLeft" data-art-slot="skyline">
+            <svg viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="skylineGradL" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#171625"/>
+                  <stop offset="48%" stop-color="#121110"/>
+                  <stop offset="100%" stop-color="#0E1024"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 420 L0 182 L44 182 L44 152 L92 152 L92 198 L128 198 L128 122 L198 122 L198 164 L234 164 L234 190 L282 190 L282 104 L348 104 L348 134 L388 134 L388 186 L422 186 L422 150 L492 150 L492 118 L544 118 L544 176 L588 176 L588 142 L652 142 L652 198 L720 198 L720 420 Z" fill="url(#skylineGradL)"/>
+              <!-- Warm lit rooftop windows -->
+              <g fill="#F2C879" opacity="0.72">
+                <rect x="60" y="168" width="5" height="7"/><rect x="74" y="168" width="5" height="7"/>
+                <rect x="148" y="140" width="6" height="8"/><rect x="164" y="140" width="6" height="8"/><rect x="148" y="158" width="6" height="8"/>
+                <rect x="180" y="158" width="6" height="8"/><rect x="298" y="124" width="6" height="9"/><rect x="314" y="124" width="6" height="9"/>
+                <rect x="328" y="144" width="6" height="9"/><rect x="298" y="164" width="6" height="9"/><rect x="314" y="164" width="6" height="9"/>
+                <rect x="444" y="168" width="5" height="7"/><rect x="462" y="168" width="5" height="7"/>
+                <rect x="506" y="138" width="6" height="8"/><rect x="522" y="156" width="6" height="8"/>
+                <rect x="608" y="158" width="5" height="8"/><rect x="624" y="172" width="5" height="8"/>
+              </g>
+              <g fill="#C5794B" opacity="0.55">
+                <rect x="22" y="206" width="5" height="7"/><rect x="164" y="178" width="6" height="8"/>
+                <rect x="314" y="186" width="6" height="8"/><rect x="452" y="192" width="5" height="7"/>
+                <rect x="512" y="184" width="6" height="8"/><rect x="616" y="194" width="5" height="7"/>
+              </g>
+            </svg>
+          </div>
+          <div class="skyline-half skyline-right" id="skylineRight" data-art-slot="skyline">
+            <svg viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="skylineGradR" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#171625"/>
+                  <stop offset="48%" stop-color="#121110"/>
+                  <stop offset="100%" stop-color="#0E1024"/>
+                </linearGradient>
+              </defs>
+              <path d="M720 420 L720 198 L774 198 L774 148 L832 148 L832 184 L882 184 L882 128 L948 128 L948 168 L992 168 L992 110 L1068 110 L1068 156 L1106 156 L1106 188 L1158 188 L1158 122 L1232 122 L1232 160 L1278 160 L1278 192 L1328 192 L1328 144 L1388 144 L1388 180 L1440 180 L1440 420 Z" fill="url(#skylineGradR)"/>
+              <g fill="#F2C879" opacity="0.72">
+                <rect x="794" y="164" width="6" height="8"/><rect x="810" y="164" width="6" height="8"/>
+                <rect x="900" y="148" width="6" height="8"/><rect x="918" y="148" width="6" height="8"/><rect x="900" y="168" width="6" height="8"/>
+                <rect x="1012" y="128" width="6" height="9"/><rect x="1030" y="128" width="6" height="9"/><rect x="1048" y="146" width="6" height="9"/>
+                <rect x="1012" y="164" width="6" height="9"/><rect x="1178" y="142" width="6" height="8"/><rect x="1196" y="142" width="6" height="8"/>
+                <rect x="1212" y="162" width="6" height="8"/><rect x="1348" y="162" width="5" height="7"/><rect x="1364" y="162" width="5" height="7"/>
+              </g>
+              <g fill="#C5794B" opacity="0.55">
+                <rect x="802" y="192" width="6" height="8"/><rect x="920" y="188" width="6" height="8"/>
+                <rect x="1030" y="184" width="6" height="8"/><rect x="1184" y="182" width="6" height="8"/>
+                <rect x="1356" y="184" width="5" height="7"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Celestial rail glyphs (desktop left rail, mobile compact strip) -->
+        <div class="gate-glyphs" id="gateGlyphs" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1v14M3.5 5h9"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2l5 6-5 6-5-6z"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 3v10M3 8h10"/></svg>
+          <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="3" r="1.25"/><circle cx="3" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/><circle cx="8" cy="13" r="1.25"/><circle cx="8" cy="8" r="0.9"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2"/></svg>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.8L14.5 8l-4.9 2.2L8 15l-1.6-4.8L1.5 8l4.9-2.2z"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2M8 12.5v2"/></svg>
+        </div>
+
+        <!-- Hero Foreground UI -->
+        <div class="gate-ui" id="gateUi">
+          <div class="gate-copy">
+            <h1 class="gate-title" id="gateTitle">
+              <span class="mask-inner" id="heroTitleText">A new sky is about to open.</span>
+            </h1>
+            <p class="gate-sub" id="gateSub">
+              <span class="mask-inner" id="heroSubText">Say goodbye to 2026. Carry the good parts with you.</span>
+            </p>
+            <div class="gate-actions-row">
+              <div class="gate-actions" id="gateActions">
+                <a href="#greeting" class="btn btn-primary">Make a greeting</a>
+                <a href="#dive" class="btn btn-ghost">Watch the journey</a>
+              </div>
+              <a class="vcard" id="vcard" href="#dive" aria-label="Watch the midnight journey">
+                <img class="vcard-art" src="/src/assets/images/dive_preview_1798182323891.jpg" alt="Stone archway wrapped in fairy lights overlooking a river of floating lanterns" referrerpolicy="no-referrer" />
+                <svg id="play" viewBox="0 0 24 24" fill="none" stroke="#EDE3DA" stroke-width="1.5" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+                <span class="vcard-caption">Preview · Dive</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="countdown-panel" id="countdownPanel" aria-label="Countdown to 1 January 2027">
+            <p class="countdown-label" id="countdownLabel">Time until your local midnight</p>
+            <div class="countdown-grid" id="countdownGrid">
+              <div class="cd-unit">
+                <div class="cd-digit-box"><span class="cd-digit" id="cdDays">00</span></div>
+                <span class="cd-name">Days</span>
+              </div>
+              <div class="cd-unit">
+                <div class="cd-digit-box"><span class="cd-digit" id="cdHours">00</span></div>
+                <span class="cd-name">Hours</span>
+              </div>
+              <div class="cd-unit">
+                <div class="cd-digit-box"><span class="cd-digit" id="cdMinutes">00</span></div>
+                <span class="cd-name">Minutes</span>
+              </div>
+              <div class="cd-unit">
+                <div class="cd-digit-box"><span class="cd-digit" id="cdSeconds">00</span></div>
+                <span class="cd-name">Seconds</span>
+              </div>
+            </div>
+            <p class="countdown-midnight-msg" id="countdownMidnightMsg" hidden>Happy New Year 2027</p>
+          </div>
+        </div>
+
+        <!-- Editorial bottom 4-column index strip (forge-gate rhythm) -->
+        <div class="gate-caps" id="gateCaps" aria-hidden="true">
+          <div class="gate-cap"><div class="mi"><b>01</b><span>Leave 2026 behind,<br>carry the light forward.</span></div></div>
+          <div class="gate-cap"><div class="mi"><b>02</b><span>Twelve cities lighting up<br>across every time zone.</span></div></div>
+          <div class="gate-cap"><div class="mi"><b>03</b><span>Send a personal wish<br>straight to someone's phone.</span></div></div>
+          <div class="gate-cap"><div class="mi"><b>04</b><span>Four moments waiting<br>on the 2027 calendar.</span></div></div>
+        </div>
+
+        <!-- Loopstack-inspired Happy New Year 2027 reveal stage (fills the opened space cleanly) -->
+        <div class="gate-wish" id="gateWish" aria-label="Happy New Year 2027">
+          <div class="wish-ambient" aria-hidden="true"></div>
+
+          <div class="wish-hero">
+            <h2 class="wish-title" id="wishTitle">Wishing you a bright<br><em>Happy New Year</em> 2027</h2>
+            <a href="#greeting" class="wish-pill-btn" id="wishPillBtn">
+              <span class="wish-btn-text">Send a greeting</span>
+              <span class="wish-live-dot" aria-hidden="true"></span>
+            </a>
+          </div>
+
+          <div class="wish-bar">
+            <div class="wish-bar-top">
+              <p class="wish-bar-title">A New Chapter</p>
+              <p class="wish-bar-quote">Dream. Release. Begin.</p>
+            </div>
+            <hr class="wish-divider" />
+            <div class="wish-bar-bottom">
+              <span class="wish-bar-meta">1 January 2027</span>
+              <nav class="wish-bar-links" aria-label="Wish shortcuts">
+                <a href="#release">Release</a>
+                <a href="#timeline">Timeline</a>
+                <a href="#greeting">Greeting</a>
+                <a href="#promises">Promises</a>
+              </nav>
+              <span class="wish-bar-copy">Midnight 2027</span>
+            </div>
+          </div>
+
+          <div class="wish-wordmark-wrap" aria-hidden="true">
+            <p class="wish-wordmark" id="wishWordmark">HAPPY 2027</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle LERP glass cursor pill (fine-pointer desktop hover inside #gateWish only) -->
+    <div id="cursorRing" class="cursor-ring-outline" aria-hidden="true"></div>
+    <div id="glassCursor" class="glass-cursor-card" aria-hidden="true">
+      <span class="cursor-card-text"><span class="cursor-muted">Happy</span> 2027</span>
+    </div>
+
+    <!-- EDITORIAL OVERVIEW BAND (forge-gate S2 composition & scrollF settle reveals) -->
+    <section class="chapter chapter-overview" id="overview" aria-labelledby="overviewTitle">
+      <div class="overview-backdrop" aria-hidden="true"></div>
+      <div class="container overview-grid">
+        <div class="overview-copy-col">
+          <p class="chapter-kicker">2027 Edition</p>
+          <h2 class="overview-title" id="overviewTitle">Unveiling<br>every hour<br>of 2027.</h2>
+          <p class="overview-body" id="overviewBody">Step across the threshold from midnight into first light. Release one heavy thought, follow the new year across twelve cities, and send a wish that travels quietly inside a single link.</p>
+          <a href="#dive" class="overview-arrow-link" id="overviewArrow" aria-label="Continue into the midnight journey">
+            <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 23L23 3M8 3h15v15"/></svg>
+          </a>
+        </div>
+        <div class="overview-cards">
+          <a class="overview-card" href="#release">
+            <img class="overview-card-art overview-art-ember" src="/src/assets/images/release_sparks_1798182322655.jpg" alt="Golden sparks rising into the midnight sky" loading="lazy" referrerpolicy="no-referrer" />
+            <span class="overview-card-num">03</span>
+            <span class="overview-card-label">Release</span>
+          </a>
+          <a class="overview-card" href="#timeline">
+            <img class="overview-card-art overview-art-indigo" src="/src/assets/images/world_timeline_1798182322939.jpg" alt="New Year fireworks blooming over a lit city shoreline reflected on water" loading="lazy" referrerpolicy="no-referrer" />
+            <span class="overview-card-num">04</span>
+            <span class="overview-card-label">Timeline</span>
+          </a>
+          <a class="overview-card" href="#greeting">
+            <img class="overview-card-art overview-art-gold" src="/src/assets/images/greeting_wish_1798182323452.jpg" alt="Wax-sealed New Year greeting envelope beside glowing sparklers" loading="lazy" referrerpolicy="no-referrer" />
+            <span class="overview-card-num">06</span>
+            <span class="overview-card-label">Greeting</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: THE DIVE (Reference B sticky full-screen arch zoom) -->
+    <section class="chapter-dive" id="dive" aria-label="The Dive">
+      <div class="dive-stage" id="diveStage">
+        <div class="dive-card" id="diveCard">
+          <div class="dive-frame" id="diveFrame">
+            <!-- Scene A: Rooftops at night -->
+            <div class="dive-layer dive-sky" id="diveSky" data-art-slot="sky" aria-hidden="true">
+              <div class="stars-layer stars-dense"></div>
+              <div class="dive-moon"></div>
+              <div class="dive-horizon-glow"></div>
+            </div>
+            <div class="dive-layer dive-rooftops-far" id="diveRoofFar" aria-hidden="true">
+              <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+                <path d="M0 900 L0 510 L90 510 L90 465 L170 465 L170 530 L265 530 L265 440 L370 440 L370 505 L460 505 L460 470 L560 470 L560 540 L690 540 L690 485 L810 485 L810 532 L925 532 L925 460 L1050 460 L1050 512 L1170 512 L1170 450 L1290 450 L1290 520 L1410 520 L1410 475 L1510 475 L1510 518 L1600 518 L1600 900 Z" fill="#181931"/>
+                <g fill="#F2C879" opacity="0.35">
+                  <rect x="292" y="472" width="8" height="10"/><rect x="314" y="472" width="8" height="10"/>
+                  <rect x="492" y="496" width="7" height="9"/><rect x="955" y="488" width="8" height="10"/>
+                  <rect x="1195" y="478" width="8" height="10"/><rect x="1220" y="502" width="8" height="10"/>
+                </g>
+              </svg>
+            </div>
+            <div class="dive-layer dive-rooftops-near-wrap" id="diveRoofNear" aria-hidden="true">
+              <div class="dive-half dive-half-l">
+                <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+                  <path d="M0 900 L0 410 L130 410 L130 470 L250 470 L250 520 L390 520 L390 595 L530 595 L530 660 L800 660 L800 900 Z" fill="#10111F"/>
+                  <g fill="#C5794B" opacity="0.52">
+                    <rect x="46" y="458" width="14" height="20"/><rect x="78" y="458" width="14" height="20"/>
+                    <rect x="168" y="512" width="12" height="18"/><rect x="290" y="556" width="12" height="16"/>
+                  </g>
+                  <g fill="#F2C879" opacity="0.6">
+                    <rect x="46" y="504" width="14" height="18"/><rect x="196" y="512" width="12" height="18"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="dive-half dive-half-r">
+                <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+                  <path d="M800 900 L800 660 L1070 660 L1070 595 L1210 595 L1210 520 L1350 520 L1350 470 L1470 470 L1470 410 L1600 410 L1600 900 Z" fill="#10111F"/>
+                  <g fill="#C5794B" opacity="0.52">
+                    <rect x="1508" y="458" width="14" height="20"/><rect x="1540" y="458" width="14" height="20"/>
+                    <rect x="1396" y="512" width="12" height="18"/><rect x="1276" y="556" width="12" height="16"/>
+                  </g>
+                  <g fill="#F2C879" opacity="0.6">
+                    <rect x="1508" y="504" width="14" height="18"/><rect x="1368" y="512" width="12" height="18"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Scene C: River of lanterns (revealed through the opening of the arch) -->
+            <div class="dive-cave" id="diveCave" data-art-slot="river" aria-hidden="true">
+              <div class="dive-cave-in" id="diveCaveIn">
+                <div class="river-backdrop"></div>
+                <svg class="river-lanterns" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="lanGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#F2C879" stop-opacity="0.95"/>
+                      <stop offset="55%" stop-color="#C5794B" stop-opacity="0.32"/>
+                      <stop offset="100%" stop-color="#C5794B" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <!-- Soft reflected light pools -->
+                  <ellipse cx="800" cy="605" rx="460" ry="180" fill="url(#lanGlow)" opacity="0.35"/>
+                  <ellipse cx="520" cy="660" rx="180" ry="48" fill="url(#lanGlow)" opacity="0.4"/>
+                  <ellipse cx="1090" cy="645" rx="200" ry="52" fill="url(#lanGlow)" opacity="0.38"/>
+                  <!-- Distant shore silhouettes -->
+                  <path d="M0 440 Q400 410 800 432 Q1200 412 1600 445 L1600 470 L0 470 Z" fill="#131325"/>
+                  <!-- River ripples -->
+                  <g stroke="#F2C879" stroke-opacity="0.16" stroke-width="1.5" fill="none">
+                    <path d="M220 535 Q420 528 600 538"/><path d="M980 540 Q1200 532 1380 542"/>
+                    <path d="M360 615 Q680 606 960 618"/><path d="M510 700 Q800 690 1120 704"/>
+                  </g>
+                  <!-- Floating paper lanterns + reflections -->
+                  <g>
+                    <rect x="640" y="512" width="18" height="12" rx="3" fill="#F2C879" opacity="0.88"/>
+                    <rect x="640" y="530" width="18" height="5" rx="2" fill="#C5794B" opacity="0.35"/>
+                    <rect x="752" y="492" width="14" height="9" rx="2" fill="#F2C879" opacity="0.72"/>
+                    <rect x="838" y="505" width="16" height="11" rx="3" fill="#F2C879" opacity="0.84"/>
+                    <rect x="928" y="528" width="22" height="15" rx="3" fill="#F2C879" opacity="0.95"/>
+                    <ellipse cx="939" cy="552" rx="20" ry="4" fill="#C5794B" opacity="0.42"/>
+                    <rect x="520" y="566" width="24" height="16" rx="3" fill="#F2C879" opacity="0.92"/>
+                    <ellipse cx="532" cy="592" rx="22" ry="4.5" fill="#C5794B" opacity="0.42"/>
+                    <rect x="782" y="582" width="28" height="19" rx="4" fill="#F2C879" opacity="0.98"/>
+                    <ellipse cx="796" cy="612" rx="28" ry="5.5" fill="#F2C879" opacity="0.32"/>
+                    <rect x="690" y="646" width="32" height="22" rx="4" fill="#F2C879" opacity="0.96"/>
+                    <ellipse cx="706" cy="680" rx="32" ry="6" fill="#C5794B" opacity="0.48"/>
+                    <rect x="960" y="638" width="30" height="20" rx="4" fill="#F2C879" opacity="0.92"/>
+                    <ellipse cx="975" cy="670" rx="30" ry="5.5" fill="#C5794B" opacity="0.42"/>
+                    <rect x="410" y="672" width="26" height="18" rx="3" fill="#F2C879" opacity="0.86"/>
+                    <rect x="1125" y="575" width="20" height="14" rx="3" fill="#F2C879" opacity="0.8"/>
+                    <rect x="850" y="718" width="36" height="25" rx="5" fill="#F2C879" opacity="0.98"/>
+                    <ellipse cx="868" cy="758" rx="38" ry="7" fill="#F2C879" opacity="0.28"/>
+                    <rect x="572" y="732" width="34" height="22" rx="5" fill="#F2C879" opacity="0.94"/>
+                    <ellipse cx="589" cy="768" rx="34" ry="6" fill="#C5794B" opacity="0.42"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Scene B: Stone arch wrapped in fairy lights & marigold garlands -->
+            <div class="dive-layer dive-arch" id="diveArch" data-art-slot="arch" aria-hidden="true">
+              <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+                <defs>
+                  <linearGradient id="stoneArch" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2A2426"/>
+                    <stop offset="60%" stop-color="#1A1617"/>
+                    <stop offset="100%" stop-color="#121110"/>
+                  </linearGradient>
+                  <radialGradient id="fairyBulb" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FFF2C9" stop-opacity="1"/>
+                    <stop offset="45%" stop-color="#F2C879" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#C5794B" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <!-- Solid stone surround with arched open centre -->
+                <path fill-rule="evenodd" d="M0 900 L0 360 L1600 360 L1600 900 Z M530 900 L530 640 A270 250 0 0 1 1070 640 L1070 900 Z" fill="url(#stoneArch)"/>
+                <!-- Inner carved arch trim -->
+                <path d="M518 900 L518 640 A282 262 0 0 1 1082 640 L1082 900" fill="none" stroke="#C5794B" stroke-opacity="0.32" stroke-width="6"/>
+                <!-- Marigold garland swag -->
+                <path d="M500 632 Q620 432 800 392 Q980 432 1100 632" fill="none" stroke="#C5794B" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 16"/>
+                <path d="M525 650 Q638 455 800 418 Q962 455 1075 650" fill="none" stroke="#F2C879" stroke-width="2" stroke-opacity="0.65"/>
+                <!-- Glowing fairy lights along the arch -->
+                <g>
+                  <circle cx="536" cy="618" r="14" fill="url(#fairyBulb)"/><circle cx="566" cy="548" r="15" fill="url(#fairyBulb)"/>
+                  <circle cx="614" cy="488" r="14" fill="url(#fairyBulb)"/><circle cx="672" cy="442" r="16" fill="url(#fairyBulb)"/>
+                  <circle cx="736" cy="410" r="15" fill="url(#fairyBulb)"/><circle cx="800" cy="396" r="18" fill="url(#fairyBulb)"/>
+                  <circle cx="864" cy="410" r="15" fill="url(#fairyBulb)"/><circle cx="928" cy="442" r="16" fill="url(#fairyBulb)"/>
+                  <circle cx="986" cy="488" r="14" fill="url(#fairyBulb)"/><circle cx="1034" cy="548" r="15" fill="url(#fairyBulb)"/>
+                  <circle cx="1064" cy="618" r="14" fill="url(#fairyBulb)"/>
+                  <circle cx="532" cy="705" r="12" fill="url(#fairyBulb)"/><circle cx="1068" cy="705" r="12" fill="url(#fairyBulb)"/>
+                  <circle cx="532" cy="790" r="11" fill="url(#fairyBulb)"/><circle cx="1068" cy="790" r="11" fill="url(#fairyBulb)"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Scroll-linked captions -->
+          <div class="dive-captions" aria-live="polite">
+            <p class="dive-cap is-active" id="diveCapA">Look up.</p>
+            <p class="dive-cap" id="diveCapB">Step through.</p>
+            <p class="dive-cap" id="diveCapC">Let it float.</p>
+          </div>
+          <div class="dive-progress-bar" aria-hidden="true">
+            <div class="dive-progress-fill" id="diveProgressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reduced-motion fallback captions (shown only when motion is reduced) -->
+      <div class="dive-rm-fallback" aria-hidden="true">
+        <div class="dive-rm-card" data-art-slot="sky"><span>Scene A · Rooftops at night</span><h2>Look up.</h2></div>
+        <div class="dive-rm-card" data-art-slot="arch"><span>Scene B · Arch of fairy lights</span><h2>Step through.</h2></div>
+        <div class="dive-rm-card" data-art-slot="river"><span>Scene C · River of lanterns</span><h2>Let it float.</h2></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: LEAVE IT IN 2026 -->
+    <section class="chapter chapter-release" id="release" aria-labelledby="releaseHeading">
+      <div class="container narrow" data-fg-reveal>
+        <p class="chapter-kicker">03 · Leave it in 2026</p>
+        <h2 id="releaseHeading" class="chapter-heading">Leave one heavy thing behind.</h2>
+        <p class="chapter-sub">Write down a single worry from 2026. Watch it burn into sparks and lift away into the night sky.</p>
+
+        <div class="burn-stage" id="burnStage" data-fg-reveal>
+          <canvas id="burnCanvas" class="burn-canvas" data-testid="burn-canvas" aria-hidden="true"></canvas>
+          <form id="burnForm" class="burn-form" autocomplete="off">
+            <label for="worryInput" class="sr-only">Type one worry to release</label>
+            <textarea
+              id="worryInput"
+              class="worry-input"
+              maxlength="160"
+              rows="2"
+              placeholder="A worry, a habit, or a moment you are ready to let go..."
+            ></textarea>
+            <div class="burn-form-footer">
+              <p class="privacy-note">This stays on your device. Nothing is saved.</p>
+              <button type="submit" id="releaseBtn" class="btn btn-primary">Let it burn</button>
+            </div>
+          </form>
+          <p id="burnFeedback" class="burn-feedback" aria-live="polite" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: MIDNIGHT TRAVELS THE WORLD -->
+    <section class="chapter chapter-timeline" id="timeline" aria-labelledby="timelineHeading">
+      <div class="container">
+        <div class="chapter-header-row" data-fg-reveal>
+          <div>
+            <p class="chapter-kicker">04 · Midnight travels the world</p>
+            <h2 id="timelineHeading" class="chapter-heading">Twelve cities entering 2027.</h2>
+            <p class="chapter-sub">Each midnight is computed in real time and shown in your local clock (<span id="visitorTzLabel">local time</span>).</p>
+          </div>
+          <p class="timeline-summary" id="timelineSummary" aria-live="polite"></p>
+        </div>
+
+        <div class="timeline-scroller" role="region" aria-label="World midnight timeline" tabindex="0" data-fg-reveal>
+          <ol class="timeline-track" id="worldTimelineList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5: WHAT 2027 HOLDS -->
+    <section class="chapter chapter-facts" id="facts" aria-labelledby="factsHeading">
+      <div class="container">
+        <div data-fg-reveal>
+          <p class="chapter-kicker">05 · What 2027 holds</p>
+          <h2 id="factsHeading" class="chapter-heading">Four moments on the calendar.</h2>
+        </div>
+
+        <div class="facts-grid" id="factsGrid" data-fg-reveal></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 6: SEND A GREETING -->
+    <section class="chapter chapter-greeting" id="greeting" aria-labelledby="greetingHeading">
+      <div class="container">
+        <div data-fg-reveal>
+          <p class="chapter-kicker">06 · Send a greeting</p>
+          <h2 id="greetingHeading" class="chapter-heading">Write a wish worth keeping.</h2>
+          <p class="chapter-sub">Personalise your card below. Your message travels inside the link itself—nothing is uploaded to a server.</p>
+        </div>
+
+        <div class="greeting-layout" data-fg-reveal>
+          <!-- Form -->
+          <form id="greetingForm" class="greeting-form" novalidate>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="greetTo">To</label>
+                <input id="greetTo" type="text" maxlength="60" placeholder="Ananya, Sam, Maa &amp; Papa..." />
+              </div>
+              <div class="field">
+                <label for="greetFrom">From</label>
+                <input id="greetFrom" type="text" maxlength="60" placeholder="Your name" />
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Language</span>
+              <div class="segmented-grid" id="langSelector" role="radiogroup" aria-label="Greeting language"></div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Theme</span>
+              <div class="theme-grid" id="themeSelector" role="radiogroup" aria-label="Card theme"></div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Ready-made messages</span>
+              <div class="preset-messages" id="presetMessages"></div>
+            </div>
+
+            <div class="field">
+              <label for="greetMessage">Your message</label>
+              <textarea id="greetMessage" rows="3" maxlength="280" placeholder="Write your own wish or pick one above."></textarea>
+              <p class="field-hint"><span id="msgCharCount">0</span> / 280 characters</p>
+            </div>
+          </form>
+
+          <!-- Live Preview + Sharing Actions -->
+          <div class="greeting-preview-col">
+            <article id="liveGreetingCard" class="greeting-card-surface" data-testid="greeting-preview" aria-label="Live greeting card preview">
+              <p class="gc-year">2027</p>
+              <p class="gc-salutation" id="previewSalutation"></p>
+              <p class="gc-to" id="previewTo"></p>
+              <p class="gc-message" id="previewMessage"></p>
+              <p class="gc-from" id="previewFrom"></p>
+            </article>
+
+            <div class="share-actions">
+              <button type="button" id="whatsappShareBtn" class="btn btn-primary btn-full">Send card on WhatsApp</button>
+              <div class="share-actions-row">
+                <button type="button" id="copyLinkBtn" class="btn btn-ghost">Copy link</button>
+                <button type="button" id="downloadGreetingBtn" class="btn btn-ghost">Download PNG</button>
+              </div>
+            </div>
+
+            <div id="whatsappFallbackBox" class="wa-fallback-box" hidden aria-live="polite">
+              <div class="wa-fallback-head">
+                <img id="waFallbackThumb" class="wa-fallback-thumb" alt="Your 2027 greeting card image ready for WhatsApp" />
+                <p id="waFallbackText" class="wa-fallback-text"></p>
+              </div>
+              <div class="wa-fallback-actions">
+                <a id="openWhatsAppLink" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+                <button type="button" id="copyImageAgainBtn" class="btn btn-ghost">Copy image</button>
+              </div>
+            </div>
+
+            <div class="share-link-box">
+              <label for="shareLinkOutput" class="sr-only">Shareable greeting link</label>
+              <input id="shareLinkOutput" type="text" readonly aria-label="Shareable greeting link" />
+              <p id="shareFeedback" class="share-feedback" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 7: MY 2027 PROMISE -->
+    <section class="chapter chapter-promises" id="promises" aria-labelledby="promisesHeading">
+      <div class="container">
+        <div class="chapter-header-row" data-fg-reveal>
+          <div>
+            <p class="chapter-kicker">07 · My 2027 promise</p>
+            <h2 id="promisesHeading" class="chapter-heading">Pick up to three promises.</h2>
+            <p class="chapter-sub">Choose what matters most this year, then save them together as one keepsake card.</p>
+          </div>
+          <div class="promises-meta">
+            <p class="promise-count" id="promiseCount" aria-live="polite">0 of 3 chosen</p>
+            <button type="button" id="downloadPromisesBtn" class="btn btn-primary" disabled>Download promise card</button>
+          </div>
+        </div>
+
+        <div class="promises-grid" id="promisesGrid" role="group" aria-label="2027 promise cards" data-fg-reveal></div>
+        <p id="promiseFeedback" class="share-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 8: MIDNIGHT FINALE -->
+    <section class="chapter chapter-finale" id="finale" data-art-slot="dawn" aria-labelledby="finaleHeading">
+      <div class="finale-horizon" aria-hidden="true">
+        <svg viewBox="0 0 1600 300" preserveAspectRatio="none">
+          <path d="M0 300 L0 198 L160 198 L160 168 L280 168 L280 206 L440 206 L440 156 L580 156 L580 194 L760 194 L760 176 L940 176 L940 205 L1120 205 L1120 150 L1290 150 L1290 192 L1450 192 L1450 166 L1600 166 L1600 300 Z" fill="#14182A" fill-opacity="0.16"/>
+        </svg>
+      </div>
+
+      <div class="container narrow finale-content" data-fg-reveal>
+        <p class="chapter-kicker finale-kicker">08 · Midnight finale</p>
+        <h2 id="finaleHeading" class="finale-heading">Tap anywhere to light the sky.</h2>
+        <p class="finale-sub" id="finaleSub">Every burst stays quiet until you turn sound on. When your clock hits zero, this sky welcomes 2027.</p>
+
+        <div class="finale-controls">
+          <button type="button" id="launchFinaleBtn" class="btn btn-finale-primary">Launch fireworks</button>
+          <button type="button" id="soundToggleBtn" class="btn btn-finale-ghost" aria-pressed="false">Sound: Off</button>
+        </div>
+
+        <footer class="site-footer">
+          <p class="footer-brand">MIDNIGHT 2027</p>
+          <p class="footer-note">Made to travel privately through a link. No accounts, no tracking, nothing saved.</p>
+          <a href="#gate" class="footer-top">Back to top</a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
